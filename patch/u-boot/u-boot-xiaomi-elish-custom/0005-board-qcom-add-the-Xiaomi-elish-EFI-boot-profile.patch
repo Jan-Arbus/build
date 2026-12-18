@@ -1,0 +1,72 @@
+diff --git a/board/qualcomm/xiaomi-elish.config b/board/qualcomm/xiaomi-elish.config
+new file mode 100644
+index 00000000000..30cab440700
+--- /dev/null
++++ b/board/qualcomm/xiaomi-elish.config
+@@ -0,0 +1,66 @@
++# Xiaomi Mi Pad 5 Pro (xiaomi-elish, SM8250) — U-Boot fragment.
++#
++# Merged on top of qcom_defconfig + board/qualcomm/qcom-phone.config
++# (scripts/build-uboot.sh merges all three then runs olddefconfig).
++#
++# U-Boot is flashed to boot_b as an Android v0 boot image and provides the
++# EFI runtime that systemd-boot (EFI/BOOT/BOOTAA64.EFI on the FAT32 ESP)
++# runs on. The ESP is formatted with 4096-byte sectors, hence the sector-size
++# mismatch option below.
++
++# Two panel variants (CSOT and BOE) share one DTS family. CSOT is the build
++# default; the ESP loader entry selects the matching DTB per boot.
++CONFIG_DEFAULT_DEVICE_TREE="qcom/sm8250-xiaomi-elish-csot"
++
++# Match CONFIG_LNX_KRNL_IMG_TEXT_OFFSET_BASE (0x80000000 in mach-snapdragon)
++# so the ARM64 Image header's text_offset = CONFIG_TEXT_BASE - 0x80000000 = 0
++# (identical to the Linux kernel Image). Without this, CONFIG_TEXT_BASE=0x0
++# wraps unsigned 64-bit subtraction to 0xffffffff80000000 and Qualcomm ABL
++# crashes/reboots before U-Boot executes.
++CONFIG_TEXT_BASE=0x80000000
++
++# EFI application support: systemd-boot is a plain aarch64 EFI binary.
++CONFIG_EFI_LOADER=y
++# Hand the loaded DTB to the EFI payload with /chosen and memory-map fixups, so
++# systemd-boot and the kernel see the same device tree U-Boot booted with.
++CONFIG_EFI_DT_FIXUP=y
++# U-Boot's EFI file system access needs the FAT driver to open the ESP.
++CONFIG_FS_FAT=y
++CONFIG_FS_FAT_HANDLE_SECTOR_SIZE_MISMATCH=y
++
++# Restated from qcom_defconfig so a defconfig refresh cannot silently drop the
++# three things elish cannot boot without: UFS (the linux partition), its QMP PHY
++# and the simple-framebuffer console on the panel.
++CONFIG_UFS_QCOM=y
++CONFIG_PHY_QCOM_QMP_UFS=y
++CONFIG_VIDEO_SIMPLE=y
++
++# Keep phone-safe console/panic policy from board/qualcomm/qcom-phone.config
++# explicitly pinned (elish has no UART stdout-path; requiring serial panics
++# before vidconsole initializes, and without PANIC_HANG it silently reboots).
++# CONFIG_REQUIRE_SERIAL_CONSOLE is not set
++CONFIG_PANIC_HANG=y
++CONFIG_USE_PREBOOT=y
++# Explicit bootdelay=0: board/qualcomm/qcom-phone.env already sets it, so this
++# matches the compiled default env rather than shortening a real countdown
++# (measured firmware time was unchanged at ~4.77 s, B-199).
++CONFIG_BOOTDELAY=0
++CONFIG_BOOTSTD=y
++CONFIG_BOOTSTD_FULL=y
++CONFIG_BOOTSTD_BOOTCOMMAND=y
++CONFIG_CMD_BOOTMENU=y
++CONFIG_BUTTON_QCOM_PMIC=y
++CONFIG_DM_KEYBOARD=y
++CONFIG_BUTTON_KEYBOARD=y
++
++# Host tools do not need OpenSSL here: nothing we build is signed, and
++# tools/lib/rsa still calls the ENGINE_* API that OpenSSL 4 removed, so the
++# default "y" breaks tools/mkimage on a current Arch host. Target-side FIT
++# signature verification is unaffected by this symbol.
++# CONFIG_TOOLS_LIBCRYPTO is not set
++
++# The panel is mounted portrait. systemd-boot draws its menu through
++# EFI_SIMPLE_TEXT_OUTPUT, which is U-Boot's vidconsole, so rotating this console
++# with the 'rot' property from 0003-elish-console-rotation.patch is what makes
++# the boot menu readable in landscape (bug.md B-194).
++CONFIG_CONSOLE_ROTATION=y
