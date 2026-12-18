@@ -43,7 +43,7 @@ function elish_build_recovery_image() {
 		Version: ${REVISION}+${recovery_version}.${recovery_stamp}.${recovery_hash}
 		Architecture: arm64
 		Maintainer: Armbian Developers <info@armbian.com>
-		Depends: linux-u-boot-xiaomi-elish-edge, python3
+		Depends: linux-u-boot-xiaomi-elish-${BRANCH}, python3
 		Description: Standalone Xiaomi Elish USB recovery snapshot
 	EOF
 	recovery_deb="armbian-elish-recovery_${REVISION}+${recovery_version}.${recovery_stamp}.${recovery_hash}_arm64.deb"
