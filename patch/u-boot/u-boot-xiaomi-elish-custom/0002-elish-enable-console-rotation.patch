@@ -1,0 +1,16 @@
+From: custom <custom@local>
+Subject: [PATCH] board: qcom: enable CONFIG_CONSOLE_ROTATION for xiaomi-elish
+
+---
+ board/qualcomm/xiaomi-elish.config | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/board/qualcomm/xiaomi-elish.config b/board/qualcomm/xiaomi-elish.config
+--- a/board/qualcomm/xiaomi-elish.config
++++ b/board/qualcomm/xiaomi-elish.config
+@@ -16,3 +16,5 @@
+ # CONFIG_EFI_RUNTIME_UPDATE_CAPSULE is not set
+ # CONFIG_EFI_CAPSULE_ON_DISK is not set
+ # CONFIG_EFI_CAPSULE_FIRMWARE_RAW is not set
++
++CONFIG_CONSOLE_ROTATION=y
